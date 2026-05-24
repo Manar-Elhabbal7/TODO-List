@@ -10,8 +10,10 @@ import 'package:todo/services/theme_services.dart';
 import 'package:todo/ui/screens/add_task.dart';
 import 'package:todo/ui/size_config.dart';
 import 'package:todo/ui/theme.dart';
+import 'dart:io';
+import 'package:todo/controllers/profile_controller.dart';
+import 'package:todo/ui/screens/edit_profile.dart';
 import 'package:todo/ui/widgets/task_tile.dart';
-
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -21,6 +23,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final TaskController _taskController = Get.put(TaskController());
+  final ProfileController _profileController = Get.put(ProfileController());
   DateTime _selectedDate = DateTime.now();
 
   @override
@@ -197,9 +200,13 @@ class _HomePageState extends State<HomePage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Obx(() => Text(
+                    'Hello, ${_profileController.name.value}',
+                    style: subHeadingStyle,
+                  )),
               Text(
                 DateFormat.yMMMMd().format(DateTime.now()),
-                style: subHeadingStyle,
+                style: subHeadingStyle.copyWith(fontSize: 16),
               ),
               Text(
                 'Today',
@@ -327,10 +334,20 @@ class _HomePageState extends State<HomePage> {
       ),
       //TODO: ADD PROFILE PICTURE HERE
       actions: [
-        Icon(
-          Icons.person,
-          size: 20,
-          color: Get.isDarkMode ? Colors.white : Colors.black,
+        GestureDetector(
+          onTap: () {
+            Get.to(() => const EditProfilePage());
+          },
+          child: Obx(() => CircleAvatar(
+                radius: 16,
+                backgroundColor: primaryClr,
+                backgroundImage: _profileController.imagePath.value.isNotEmpty
+                    ? FileImage(File(_profileController.imagePath.value))
+                    : null,
+                child: _profileController.imagePath.value.isEmpty
+                    ? const Icon(Icons.person, size: 20, color: Colors.white)
+                    : null,
+              )),
         ),
         const SizedBox(width: 20),
       ],
