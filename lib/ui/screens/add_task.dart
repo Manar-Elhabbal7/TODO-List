@@ -258,14 +258,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
           color: Get.isDarkMode ? Colors.white : Colors.black,
         ),
       ),
-      actions: [
-        Icon(
-          Icons.person,
-          size: 20,
-          color: Get.isDarkMode ? Colors.white : Colors.black,
-        ),
-        const SizedBox(width: 20),
-      ],
+      
     );
   }
 
