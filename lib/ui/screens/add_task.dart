@@ -21,8 +21,10 @@ class _AddTaskPageState extends State<AddTaskPage> {
   final TextEditingController _noteController = TextEditingController();
   
   DateTime _selectedDate = DateTime.now();
-  String _startTime = DateFormat('hh:mm a').format(DateTime.now()).toString();
-  String _endTime = DateFormat('hh:mm a').format(DateTime.now().add(const Duration(hours: 2))).toString();
+  final DateTime _defaultStart = DateTime.now();
+  late String _startTime = DateFormat('hh:mm a').format(_defaultStart);
+  late String _endTime =
+      DateFormat('hh:mm a').format(_defaultStart.add(const Duration(hours: 2)));
   
   int _selectedRemind = 5;
   List<int> remindList = [5, 10, 15, 20];
@@ -191,20 +193,18 @@ class _AddTaskPageState extends State<AddTaskPage> {
     int value = await _taskController.addTask(task: task);
     task.id = value;
      
-    // Schedule notification
-    try {
-      // Use hh:mm a for consistent parsing
-      var date = DateFormat('hh:mm a').parse(task.startTime!);
-      var myTime = DateFormat('HH:mm').format(date);
-      NotifyHelper().scheduledNotification(
-        int.parse(myTime.split(':')[0]),
-        int.parse(myTime.split(':')[1]),
-        task,
+    final scheduled = await NotifyHelper().scheduleTaskReminder(task);
+    if (!scheduled) {
+      Get.snackbar(
+        'Reminder not set',
+        'Set a start time at least ${_selectedRemind + 1} minutes from now to get a notification.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.white,
+        colorText: pinkClr,
+        duration: const Duration(seconds: 4),
       );
-    } catch (e) {
-      print('Error scheduling notification: $e');
     }
-    
+
     print('Task added with id: $value');
   }
 

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:todo/database/db_helper.dart';
 import 'package:todo/modules/task.dart';
+import 'package:todo/services/notification_services.dart';
 
 class TaskController extends GetxController {
  DBHelper dbHelper = DBHelper();
@@ -26,6 +27,7 @@ class TaskController extends GetxController {
   }
 
   void deleteTask(int id) async {
+    await NotifyHelper().cancelTaskReminder(id);
     await DBHelper().deleteTask(id);
     getTasks();
   }
@@ -57,8 +59,11 @@ class TaskController extends GetxController {
       }
       
       await DBHelper().updateTaskDate(task.id!, DateFormat.yMd().format(nextDate));
+      task.date = DateFormat.yMd().format(nextDate);
+      await NotifyHelper().scheduleTaskReminder(task);
     } else {
       await DBHelper().markTaskCompleted(task.id!);
+      await NotifyHelper().cancelTaskReminder(task.id!);
     }
     
     getTasks();

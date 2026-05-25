@@ -23,6 +23,19 @@ dependencies:
   flutter_staggered_animations: ^1.1.1
   flutter_timezone: ^5.0.2
   image_picker: ^1.2.2
+  launcher_name: ^1.0.2
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.3
+  flutter_lints: ^6.0.0
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icon.png"
+
+launcher_name:
+  default: "TODO List"
 
 flutter:
   uses-material-design: true
