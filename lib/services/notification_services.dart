@@ -49,6 +49,15 @@ class NotifyHelper {
     await androidImplementation?.requestExactAlarmsPermission();
   }
 
+  Future<String?> getNotificationLaunchPayload() async {
+    final details =
+        await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
+    if (details?.didNotificationLaunchApp ?? false) {
+      return details?.notificationResponse?.payload;
+    }
+    return null;
+  }
+
   void onDidReceiveNotificationResponse(
       NotificationResponse notificationResponse) async {
     final String? payload = notificationResponse.payload;
