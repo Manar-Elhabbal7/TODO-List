@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:todo/modules/task.dart';
+import 'package:todo/models/task.dart';
 import 'package:todo/ui/screens/notification_screen.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
@@ -23,15 +23,16 @@ class NotifyHelper {
 
     const DarwinInitializationSettings initializationSettingsIOS =
         DarwinInitializationSettings(
-      requestSoundPermission: true,
-      requestBadgePermission: true,
-      requestAlertPermission: true,
-    );
+          requestSoundPermission: true,
+          requestBadgePermission: true,
+          requestAlertPermission: true,
+        );
 
-    const InitializationSettings initializationSettings = InitializationSettings(
-      android: initializationSettingsAndroid,
-      iOS: initializationSettingsIOS,
-    );
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
+          android: initializationSettingsAndroid,
+          iOS: initializationSettingsIOS,
+        );
     await flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: onDidReceiveNotificationResponse,
@@ -42,16 +43,18 @@ class NotifyHelper {
 
   Future<void> requestAndroidPermissions() async {
     final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
-        flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+        flutterLocalNotificationsPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
 
     await androidImplementation?.requestNotificationsPermission();
     await androidImplementation?.requestExactAlarmsPermission();
   }
 
   Future<String?> getNotificationLaunchPayload() async {
-    final details =
-        await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
+    final details = await flutterLocalNotificationsPlugin
+        .getNotificationAppLaunchDetails();
     if (details?.didNotificationLaunchApp ?? false) {
       return details?.notificationResponse?.payload;
     }
@@ -59,14 +62,18 @@ class NotifyHelper {
   }
 
   void onDidReceiveNotificationResponse(
-      NotificationResponse notificationResponse) async {
+    NotificationResponse notificationResponse,
+  ) async {
     final String? payload = notificationResponse.payload;
     if (payload == null || payload.isEmpty) return;
     debugPrint('notification payload: $payload');
     await Get.to(() => NotificationScreen(payload: payload));
   }
 
-  Future<void> displayNotification({required String title, required String body}) async {
+  Future<void> displayNotification({
+    required String title,
+    required String body,
+  }) async {
     const androidPlatformChannelSpecifics = AndroidNotificationDetails(
       'todo_channel_id_1',
       'Todo Notifications',
@@ -95,7 +102,9 @@ class NotifyHelper {
 
     final scheduledDate = _effectiveReminderTime(task);
     if (scheduledDate == null) {
-      debugPrint('Could not schedule reminder for task ${task.id}: invalid or past time');
+      debugPrint(
+        'Could not schedule reminder for task ${task.id}: invalid or past time',
+      );
       return false;
     }
 
@@ -137,7 +146,8 @@ class NotifyHelper {
   Future<AndroidScheduleMode> _androidScheduleMode() async {
     final android = flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     final canExact = await android?.canScheduleExactNotifications() ?? true;
     if (!canExact) {
       debugPrint('Exact alarms not allowed — using inexact schedule mode');
@@ -266,11 +276,8 @@ class NotifyHelper {
   void requestIOSPermissions() {
     flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
   }
 }

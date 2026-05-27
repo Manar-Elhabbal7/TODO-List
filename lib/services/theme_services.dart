@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
-
 /* I will use get storage for storing the theme using _box and _key
 1. read the value of the mode from the box
 2. save the value of the mode to the box

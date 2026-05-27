@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import 'package:todo/modules/task.dart';
+import 'package:todo/models/task.dart';
 
 /*
 The package sqflite : https://pub.dev/packages/sqflite
@@ -12,13 +12,13 @@ why path? to know where the database is stored in the device
 class DBHelper {
   Database? _db;
 
-  Future<Database> get dbGetter async {
+  Future<Database> get getDB async {
     //IF the database is already opened return it, else open it and return it
     if (_db != null) {
       return _db!;
     }
     _db = await initDB();
-    return _db!;
+    return _db!; // ! = I am sure it's not null
   }
 
   //Initialize database
@@ -48,14 +48,14 @@ class DBHelper {
 
   //Create
   Future<int> addTask({required Task task}) async {
-    final dbClient = await dbGetter;
+    final dbClient = await getDB;
     return await dbClient.insert('tasks', task.toJson());
   }
 
   //Read
   Future<List<Task>> getTasks() async {
     //Call the getter of the database to get the database instance
-    final dbClient = await dbGetter;
+    final dbClient = await getDB;
     final List<Map<String, dynamic>> tasksMap = await dbClient.query('tasks');
     return List.generate(
       tasksMap.length,
@@ -63,33 +63,35 @@ class DBHelper {
     );
   }
 
-  //Update
+  //Mark Task Completed
   Future<int> markTaskCompleted(int id) async {
-    final dbClient = await dbGetter;
-    return await dbClient.rawUpdate('''
+    final dbClient = await getDB;
+    return await dbClient.rawUpdate(
+      '''
       UPDATE tasks 
       SET isCompleted = ? 
       WHERE id = ?
-    ''', [1, id]);
+    ''',
+      [1, id],
+    );
   }
 
-  //Update Date
+  //Update Task Date
   Future<int> updateTaskDate(int id, String newDate) async {
-    final dbClient = await dbGetter;
-    return await dbClient.rawUpdate('''
+    final dbClient = await getDB;
+    return await dbClient.rawUpdate(
+      '''
       UPDATE tasks 
       SET date = ? 
       WHERE id = ?
-    ''', [newDate, id]);
+    ''',
+      [newDate, id],
+    );
   }
 
-  //Delete
+  //Delete Task
   Future<int> deleteTask(int id) async {
-    final dbClient = await dbGetter;
-    return await dbClient.delete(
-      'tasks',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    final dbClient = await getDB;
+    return await dbClient.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 }

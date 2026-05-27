@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:todo/controllers/task_controller.dart';
-import 'package:todo/modules/task.dart';
+import 'package:todo/models/task.dart';
 import 'package:todo/services/notification_services.dart';
 import 'package:todo/ui/theme.dart';
 import 'package:todo/ui/widgets/button.dart';
@@ -19,13 +19,14 @@ class _AddTaskPageState extends State<AddTaskPage> {
   final TaskController _taskController = Get.find<TaskController>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
-  
+
   DateTime _selectedDate = DateTime.now();
   final DateTime _defaultStart = DateTime.now();
   late String _startTime = DateFormat('hh:mm a').format(_defaultStart);
-  late String _endTime =
-      DateFormat('hh:mm a').format(_defaultStart.add(const Duration(hours: 2)));
-  
+  late String _endTime = DateFormat(
+    'hh:mm a',
+  ).format(_defaultStart.add(const Duration(hours: 2)));
+
   int _selectedRemind = 5;
   List<int> remindList = [5, 10, 15, 20];
   String _selectedRepeat = 'None';
@@ -43,26 +44,26 @@ class _AddTaskPageState extends State<AddTaskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Add Task',
-                style: headingStyle,
+              Text('Add Task', style: headingStyle),
+              InputField(
+                title: 'Title',
+                hint: 'Enter your title',
+                controller: _titleController,
               ),
               InputField(
-                title: 'Title', 
-                hint: 'Enter your title', 
-                controller: _titleController
-              ),
-              InputField(
-                title: 'Note', 
-                hint: 'Enter your note', 
-                controller: _noteController
+                title: 'Note',
+                hint: 'Enter your note',
+                controller: _noteController,
               ),
               InputField(
                 title: 'Date',
                 hint: DateFormat.yMd().format(_selectedDate),
                 onTap: () => _getDateFromUser(),
                 widget: IconButton(
-                  icon: const Icon(Icons.calendar_today_outlined, color: Colors.grey),
+                  icon: const Icon(
+                    Icons.calendar_today_outlined,
+                    color: Colors.grey,
+                  ),
                   onPressed: () => _getDateFromUser(),
                 ),
               ),
@@ -103,7 +104,10 @@ class _AddTaskPageState extends State<AddTaskPage> {
                 title: 'Remind',
                 hint: '$_selectedRemind minutes early',
                 widget: DropdownButton(
-                  icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: Colors.grey,
+                  ),
                   iconSize: 32,
                   elevation: 4,
                   style: subTitleStyle,
@@ -125,7 +129,10 @@ class _AddTaskPageState extends State<AddTaskPage> {
                 title: 'Repeat',
                 hint: _selectedRepeat,
                 widget: DropdownButton(
-                  icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: Colors.grey,
+                  ),
                   iconSize: 32,
                   elevation: 4,
                   style: subTitleStyle,
@@ -135,10 +142,15 @@ class _AddTaskPageState extends State<AddTaskPage> {
                       _selectedRepeat = newValue!;
                     });
                   },
-                  items: repeatList.map<DropdownMenuItem<String>>((String? value) {
+                  items: repeatList.map<DropdownMenuItem<String>>((
+                    String? value,
+                  ) {
                     return DropdownMenuItem<String>(
                       value: value,
-                      child: Text(value!, style: const TextStyle(color: Colors.grey)),
+                      child: Text(
+                        value!,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
                     );
                   }).toList(),
                 ),
@@ -149,10 +161,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   _colorPalette(),
-                  MyButton(
-                    label: 'Save Task',
-                    onTap: () => _validateData(),
-                  ),
+                  MyButton(label: 'Save Task', onTap: () => _validateData()),
                 ],
               ),
               const SizedBox(height: 30),
@@ -192,7 +201,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     );
     int value = await _taskController.addTask(task: task);
     task.id = value;
-     
+
     final scheduled = await NotifyHelper().scheduleTaskReminder(task);
     if (!scheduled) {
       Get.snackbar(
@@ -212,10 +221,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Color',
-          style: titleStyle,
-        ),
+        Text('Color', style: titleStyle),
         const SizedBox(height: 8.0),
         Wrap(
           children: List<Widget>.generate(3, (int index) {
@@ -232,8 +238,8 @@ class _AddTaskPageState extends State<AddTaskPage> {
                   backgroundColor: index == 0
                       ? primaryClr
                       : index == 1
-                          ? pinkClr
-                          : yellowClr,
+                      ? pinkClr
+                      : yellowClr,
                   child: _selectedColor == index
                       ? const Icon(Icons.done, color: Colors.white, size: 16)
                       : Container(),
@@ -241,7 +247,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
               ),
             );
           }),
-        )
+        ),
       ],
     );
   }
@@ -258,7 +264,6 @@ class _AddTaskPageState extends State<AddTaskPage> {
           color: Get.isDarkMode ? Colors.white : Colors.black,
         ),
       ),
-      
     );
   }
 
@@ -283,9 +288,15 @@ class _AddTaskPageState extends State<AddTaskPage> {
       if (!mounted) return;
       // Convert TimeOfDay to DateTime to use DateFormat for consistency
       final now = DateTime.now();
-      final dt = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
+      final dt = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        pickedTime.hour,
+        pickedTime.minute,
+      );
       String formattedTime = DateFormat('hh:mm a').format(dt);
-      
+
       setState(() {
         if (isStartTime) {
           _startTime = formattedTime;
@@ -301,7 +312,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     // Use hh:mm a for consistent parsing
     DateFormat format = DateFormat('hh:mm a');
     DateTime date = format.parse(time);
-    
+
     return showTimePicker(
       initialEntryMode: TimePickerEntryMode.dial,
       context: context,

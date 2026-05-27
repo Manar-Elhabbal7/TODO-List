@@ -20,10 +20,7 @@ class Themes {
   static final light = ThemeData(
     primaryColor: primaryClr,
     brightness: Brightness.light,
-    colorScheme: const ColorScheme.light(
-      primary: primaryClr,
-      surface: white,
-    ),
+    colorScheme: const ColorScheme.light(primary: primaryClr, surface: white),
   );
   static final dark = ThemeData(
     primaryColor: darkGreyClr,
@@ -35,13 +32,11 @@ class Themes {
   );
 }
 
-//i used getter here 
 TextStyle get headingStyle {
   return GoogleFonts.lato(
     textStyle: TextStyle(
       fontSize: 24,
       fontWeight: FontWeight.bold,
-      // getx is used here to know the current theme
       color: Get.isDarkMode ? Colors.white : Colors.black,
     ),
   );

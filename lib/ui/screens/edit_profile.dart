@@ -58,10 +58,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                'Edit Profile',
-                style: headingStyle,
-              ),
+              Text('Edit Profile', style: headingStyle),
               const SizedBox(height: 30),
               GestureDetector(
                 onTap: _pickImage,
@@ -70,11 +67,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     CircleAvatar(
                       radius: 60,
                       backgroundColor: primaryClr,
-                      backgroundImage: _selectedImagePath != null && _selectedImagePath!.isNotEmpty
+                      backgroundImage:
+                          _selectedImagePath != null &&
+                              _selectedImagePath!.isNotEmpty
                           ? FileImage(File(_selectedImagePath!))
                           : null,
-                      child: _selectedImagePath == null || _selectedImagePath!.isEmpty
-                          ? const Icon(Icons.person, size: 60, color: Colors.white)
+                      child:
+                          _selectedImagePath == null ||
+                              _selectedImagePath!.isEmpty
+                          ? const Icon(
+                              Icons.person,
+                              size: 60,
+                              color: Colors.white,
+                            )
                           : null,
                     ),
                     Positioned(
@@ -87,7 +92,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           shape: BoxShape.circle,
                           border: Border.all(color: primaryClr, width: 2),
                         ),
-                        child: Icon(Icons.camera_alt, color: primaryClr, size: 20),
+                        child: Icon(
+                          Icons.camera_alt,
+                          color: primaryClr,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],

@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:todo/database/db_helper.dart';
-import 'package:todo/modules/task.dart';
+import 'package:todo/models/task.dart';
 import 'package:todo/services/notification_services.dart';
 
 class TaskController extends GetxController {
- DBHelper dbHelper = DBHelper();
+  final _dbHelper = DBHelper();
   @override
   void onReady() {
     super.onReady();
@@ -15,24 +15,23 @@ class TaskController extends GetxController {
   var taskList = <Task>[].obs;
 
   Future<int> addTask({Task? task}) async {
-    int id = await DBHelper().addTask(task: task!);
+    int id = await _dbHelper.addTask(task: task!);
     getTasks(); // Refresh the list after adding
     return id;
   }
 
-  // get all the data from table 
-  void getTasks() async {
-    List<Task> tasks = await DBHelper().getTasks();
-    taskList.assignAll(tasks);
+  // get all the data from table
+  Future<void> getTasks() async {
+    taskList.assignAll(await _dbHelper.getTasks());
   }
 
-  void deleteTask(int id) async {
+  Future<void> deleteTask(int id) async {
     await NotifyHelper().cancelTaskReminder(id);
-    await DBHelper().deleteTask(id);
+    await _dbHelper.deleteTask(id);
     getTasks();
   }
 
-  void markTaskCompleted(Task task, DateTime selectedDate) async {
+  Future<void> markTaskCompleted(Task task, DateTime selectedDate) async {
     if (task.repeat != 'None') {
       // 1. Create a cloned task for the current day marked as completed
       Task clonedTask = Task(
@@ -46,9 +45,9 @@ class TaskController extends GetxController {
         remind: task.remind,
         repeat: 'None', // Cloning it without repeat
       );
-      await DBHelper().addTask(task: clonedTask);
+      await _dbHelper.addTask(task: clonedTask);
 
-      // 2. Advance the original task's date to its next occurrence
+      // 2. Advance the original task's date to its next occurrence in the database
       DateTime nextDate = selectedDate;
       if (task.repeat == 'Daily') {
         nextDate = nextDate.add(const Duration(days: 1));
@@ -57,15 +56,18 @@ class TaskController extends GetxController {
       } else if (task.repeat == 'Monthly') {
         nextDate = DateTime(nextDate.year, nextDate.month + 1, nextDate.day);
       }
-      
-      await DBHelper().updateTaskDate(task.id!, DateFormat.yMd().format(nextDate));
+
+      await _dbHelper.updateTaskDate(
+        task.id!,
+        DateFormat.yMd().format(nextDate),
+      );
       task.date = DateFormat.yMd().format(nextDate);
       await NotifyHelper().scheduleTaskReminder(task);
     } else {
-      await DBHelper().markTaskCompleted(task.id!);
+      await _dbHelper.markTaskCompleted(task.id!);
       await NotifyHelper().cancelTaskReminder(task.id!);
     }
-    
+
     getTasks();
   }
 }

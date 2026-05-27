@@ -5,11 +5,7 @@ class MyButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const MyButton({
-    super.key,
-    required this.label,
-    required this.onTap,
-  });
+  const MyButton({super.key, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

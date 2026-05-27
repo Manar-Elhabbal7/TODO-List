@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:date_picker_timeline/date_picker_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -5,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:todo/controllers/task_controller.dart';
-import 'package:todo/modules/task.dart';
+import 'package:todo/models/task.dart';
 import 'package:todo/services/theme_services.dart';
 import 'package:todo/ui/screens/add_task.dart';
 import 'package:todo/ui/size_config.dart';
@@ -29,7 +31,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    SizeConfig().init(context);
+    SizeConfig.init(context);
     return Scaffold(
       appBar: _appBar(),
       backgroundColor: context.theme.colorScheme.surface,
@@ -56,22 +58,25 @@ class _HomePageState extends State<HomePage> {
   Widget _showTasks() {
     return Expanded(
       child: Obx(() {
-        // Filter tasks first to avoid building empty containers
         var filteredList = _taskController.taskList.where((task) {
-          // 1. Exact date match (handles non-repeating tasks, including our completed clones)
           if (task.date == DateFormat.yMd().format(_selectedDate)) {
             return true;
           }
 
-          // 2. Handle repeating tasks
           try {
             DateTime taskDate = DateFormat.yMd().parse(task.date!);
-            
-            // Normalize selected date to avoid time-of-day comparison issues
-            DateTime normalizedSelected = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-            DateTime normalizedTask = DateTime(taskDate.year, taskDate.month, taskDate.day);
 
-            // If the selected date is before the task's next occurrence date, don't show it!
+            DateTime normalizedSelected = DateTime(
+              _selectedDate.year,
+              _selectedDate.month,
+              _selectedDate.day,
+            );
+            DateTime normalizedTask = DateTime(
+              taskDate.year,
+              taskDate.month,
+              taskDate.day,
+            );
+
             if (normalizedSelected.isBefore(normalizedTask)) {
               return false;
             }
@@ -80,7 +85,8 @@ class _HomePageState extends State<HomePage> {
               return true;
             }
             if (task.repeat == 'Weekly') {
-              if (normalizedSelected.difference(normalizedTask).inDays % 7 == 0) {
+              if (normalizedSelected.difference(normalizedTask).inDays % 7 ==
+                  0) {
                 return true;
               }
             }
@@ -91,6 +97,7 @@ class _HomePageState extends State<HomePage> {
             }
           } catch (e) {
             // If parsing fails, fall back to simple string comparison already done above
+            log('Error parsing task date: $e');
           }
 
           return false;
@@ -134,7 +141,7 @@ class _HomePageState extends State<HomePage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.task_outlined,
+              Icons.fact_check_outlined,
               size: 100,
               color: primaryClr.withValues(alpha: 0.5),
             ),
@@ -201,18 +208,17 @@ class _HomePageState extends State<HomePage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Obx(() => Text(
-                    'Hello, ${_profileController.name.value}',
-                    style: subHeadingStyle,
-                  )),
+              Obx(
+                () => Text(
+                  'Hello, ${_profileController.name.value}',
+                  style: subHeadingStyle,
+                ),
+              ),
               Text(
                 DateFormat.yMMMMd().format(DateTime.now()),
                 style: subHeadingStyle.copyWith(fontSize: 16),
               ),
-              Text(
-                'Today',
-                style: headingStyle,
-              ),
+              Text('Today', style: headingStyle),
             ],
           ),
         ],
@@ -301,8 +307,8 @@ class _HomePageState extends State<HomePage> {
             width: 2,
             color: isClose == true
                 ? Get.isDarkMode
-                    ? Colors.grey[600]!
-                    : Colors.grey[300]!
+                      ? Colors.grey[600]!
+                      : Colors.grey[300]!
                 : clr,
           ),
           borderRadius: BorderRadius.circular(20),
@@ -311,8 +317,9 @@ class _HomePageState extends State<HomePage> {
         child: Center(
           child: Text(
             label,
-            style:
-                isClose ? titleStyle : titleStyle.copyWith(color: Colors.white),
+            style: isClose
+                ? titleStyle
+                : titleStyle.copyWith(color: Colors.white),
           ),
         ),
       ),
@@ -339,16 +346,18 @@ class _HomePageState extends State<HomePage> {
           onTap: () {
             Get.to(() => const EditProfilePage());
           },
-          child: Obx(() => CircleAvatar(
-                radius: 16,
-                backgroundColor: primaryClr,
-                backgroundImage: _profileController.imagePath.value.isNotEmpty
-                    ? FileImage(File(_profileController.imagePath.value))
-                    : null,
-                child: _profileController.imagePath.value.isEmpty
-                    ? const Icon(Icons.person, size: 20, color: Colors.white)
-                    : null,
-              )),
+          child: Obx(
+            () => CircleAvatar(
+              radius: 16,
+              backgroundColor: primaryClr,
+              backgroundImage: _profileController.imagePath.value.isNotEmpty
+                  ? FileImage(File(_profileController.imagePath.value))
+                  : null,
+              child: _profileController.imagePath.value.isEmpty
+                  ? const Icon(Icons.person, size: 20, color: Colors.white)
+                  : null,
+            ),
+          ),
         ),
         const SizedBox(width: 20),
       ],

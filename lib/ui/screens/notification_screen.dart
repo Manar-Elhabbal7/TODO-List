@@ -196,10 +196,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       decoration: BoxDecoration(
         color: isDark ? darkHeaderClr : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.25),
-          width: 1.2,
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.25), width: 1.2),
         boxShadow: [
           BoxShadow(
             color: isDark
@@ -265,10 +262,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         ),
         child: Text(
           'Got it',
-          style: GoogleFonts.lato(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          style: GoogleFonts.lato(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );

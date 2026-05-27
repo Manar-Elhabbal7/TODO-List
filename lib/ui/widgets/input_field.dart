@@ -26,19 +26,13 @@ class InputField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //Title
-          Text(
-            title,
-            style: titleStyle,
-          ),
+          Text(title, style: titleStyle),
           Container(
             height: 52,
             margin: const EdgeInsets.only(top: 8.0),
             padding: const EdgeInsets.only(left: 14),
             decoration: BoxDecoration(
-              border: Border.all(
-                color: Colors.grey,
-                width: 1.0,
-              ),
+              border: Border.all(color: Colors.grey, width: 1.0),
               borderRadius: BorderRadius.circular(12),
             ),
             //for input field and widget
@@ -49,7 +43,9 @@ class InputField extends StatelessWidget {
                     readOnly: onTap != null,
                     onTap: onTap,
                     autofocus: false,
-                    cursorColor: Get.isDarkMode ? Colors.grey[100] : Colors.grey[700],
+                    cursorColor: Get.isDarkMode
+                        ? Colors.grey[100]
+                        : Colors.grey[700],
                     controller: controller,
                     style: subTitleStyle,
                     decoration: InputDecoration(
@@ -70,10 +66,10 @@ class InputField extends StatelessWidget {
                     ),
                   ),
                 ),
-                widget == null ? Container() : Container(child: widget)
+                widget == null ? Container() : Container(child: widget),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
