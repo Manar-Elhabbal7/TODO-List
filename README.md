@@ -1,3 +1,5 @@
+
+
 # 📝 Flutter TODO App
 
 A beautifully designed, feature-rich Task Management and TODO application built with Flutter. It focuses on productivity by providing an intuitive user interface, local notifications, task scheduling, and state-of-the-art state management using GetX.
@@ -53,6 +55,10 @@ This project follows a modular and clean architecture approach using GetX for se
     │   ├── edit_profile.dart
     │   ├── home.dart
     │   └── notification_screen.dart
+
+https://github.com/user-attachments/assets/789a081c-8bdf-4e02-9232-a887948da1cb
+
+
     ├── size_config.dart
     ├── theme.dart
     └── widgets
@@ -64,8 +70,12 @@ This project follows a modular and clean architecture approach using GetX for se
 ## Demo 
 
 <p align="center">
-  <video src="https://github.com/user-attachments/assets/4489d6f2-6931-4456-a4b0-ec0c7697631a" width="300"/>
+  <video src="https://github.com/user-attachments/assets/13e81a1d-9980-4abe-aa01-7b069c0c60c3" width="300"/>
 </p>
+
+
+
+
 
 
 
